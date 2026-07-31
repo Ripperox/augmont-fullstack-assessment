@@ -120,8 +120,9 @@ export class Products {
     this.loading.set(true);
     this.productSvc.bulkUpload(file).subscribe({
       next: (res) => {
+        const why = res.errors?.length ? ` (e.g. ${res.errors[0]})` : '';
         this.message.set(
-          `Bulk upload complete: ${res.inserted} inserted, ${res.skipped} skipped.`,
+          `Bulk upload complete: ${res.inserted} inserted, ${res.skipped} skipped.${why}`,
         );
         input.value = '';
         this.page.set(1);

@@ -28,10 +28,24 @@ productsRouter.post('/bulk-upload', requireAuth, upload.single('file'), async (r
     let batch: any[] = [];
     let inserted = 0;
     let skipped = 0;
+    const errors: string[] = []; // a small sample of *why* rows were skipped
 
-    // STREAM the file through the CSV parser — never load the whole thing into memory
+    // Preload categories once so a row can reference its category by numeric id
+    // OR by name (e.g. "Gold"). One in-memory lookup per row — no per-row query.
+    const cats = await db('categories').select('id', 'name');
+    const idSet = new Set<number>(cats.map((c) => c.id));
+    const nameToId = new Map<string, number>(cats.map((c) => [c.name.toLowerCase(), c.id]));
+
+    const note = (why: string) => {
+        skipped++;
+        if (errors.length < 5) errors.push(why); // cap the sample so the response stays small
+    };
+
+    // STREAM the file through the CSV parser — never load the whole thing into memory.
+    // bom:true strips the byte-order mark Excel prepends, which would otherwise
+    // corrupt the first header name and make every row fail.
     const parser = fs.createReadStream(req.file.path).pipe(
-        parse({ columns: true, trim: true, skip_empty_lines: true })
+        parse({ columns: true, trim: true, skip_empty_lines: true, bom: true })
     );
 
     try {
@@ -39,11 +53,24 @@ productsRouter.post('/bulk-upload', requireAuth, upload.single('file'), async (r
             const name = row.name?.trim();
             const priceRaw = row.price;
             const price = Number(priceRaw);
-            const category_id = Number(row.category_id);
-            // Skip rows missing required fields or with a blank/invalid price
-            // (Number('') is 0, so we must reject empty strings explicitly).
-            if (!name || priceRaw === undefined || priceRaw === '' || isNaN(price) || price < 0 || !category_id) {
-                skipped++;
+
+            // Resolve the category from either a "category_id" or a "category" name.
+            let category_id: number | undefined;
+            if (row.category_id !== undefined && row.category_id !== '') {
+                const cid = Number(row.category_id);
+                if (idSet.has(cid)) category_id = cid;
+            } else if (row.category) {
+                category_id = nameToId.get(String(row.category).trim().toLowerCase());
+            }
+
+            // Validate, and record a clear reason when a row is rejected.
+            if (!name) { note('missing name'); continue; }
+            if (priceRaw === undefined || priceRaw === '' || isNaN(price) || price < 0) {
+                note(`invalid price for "${name}"`);
+                continue;
+            }
+            if (!category_id) {
+                note(`unknown category for "${name}" (use an existing category_id or category name)`);
                 continue;
             }
 
@@ -59,7 +86,7 @@ productsRouter.post('/bulk-upload', requireAuth, upload.single('file'), async (r
             await db('products').insert(batch);
             inserted += batch.length;
         }
-        res.json({ inserted, skipped });
+        res.json({ inserted, skipped, errors });
     } catch (e: any) {
         res.status(400).json({ error: 'bulk upload failed', detail: e.message, inserted });
     } finally {

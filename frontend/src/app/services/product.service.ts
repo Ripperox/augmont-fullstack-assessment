@@ -15,6 +15,7 @@ export interface ListParams {
 export interface BulkResult {
   inserted: number;
   skipped: number;
+  errors?: string[];
 }
 
 @Injectable({ providedIn: 'root' })

@@ -86,8 +86,17 @@ The frontend expects the API at `http://localhost:4000/api` (set in
 
 ### Bulk upload CSV format
 
-Header row: `name,price,category_id,image`. Rows with a missing name, blank/invalid
-price, or missing category are skipped; the response reports `{ inserted, skipped }`.
+Header row required. Columns: `name`, `price`, `image` (optional), and the category as
+**either** `category_id` (a numeric id) **or** `category` (a category name, e.g. `Gold`).
+Example header: `name,price,category,image`.
+
+A ready-made `sample-products.csv` is included in the repo root (it uses category names
+`Gold` and `Silver`, so create those categories first, or the rows report "unknown
+category").
+
+Files exported from Excel are handled (the UTF-8 BOM is stripped). Rows with a missing
+name, blank/invalid price, or unresolved category are skipped, and the response reports
+`{ inserted, skipped, errors }` where `errors` is a short sample of the skip reasons.
 
 ## Testing the API
 
