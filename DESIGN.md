@@ -79,8 +79,17 @@ constant and the connection stays active — no timeout on large exports.
 - The report download uses `HttpClient` with `responseType: 'blob'` (not a plain anchor
   link) because the endpoint needs the `Authorization` header — a link can't send it.
 
+## Testing
+
+The backend has a Jest + Supertest integration suite (`backend/src/__tests__`) that runs
+the real routes against a **separate** `augmont_test` database — so tests never touch
+development data. It covers auth (including the 401/409 paths), category and product
+CRUD, the foreign-key rejection, the list API's pagination/sort/search, bulk upload
+(valid rows in, bad rows skipped, category resolved by name), and both report formats.
+`npm test` migrates the test database first, then runs the suite.
+
 ## What I'd add with more time
 
-- Automated tests (the API is structured for it — `supertest` is already installed).
+- Frontend unit tests (the backend is covered; the UI isn't yet).
 - A dedicated single-purpose users admin screen (current scope only needs auth).
 - Keyset pagination instead of `OFFSET` if the product table grew very large.
