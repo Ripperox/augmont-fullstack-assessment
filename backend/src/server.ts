@@ -30,6 +30,9 @@ app.use((err: any, _req: any, res: any, _next: any) => {
 
 
 const port = Number(process.env.PORT) || 4000;
-app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+// Don't bind a port under tests — supertest drives the app in-process.
+if (process.env.NODE_ENV !== 'test') {
+    app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+}
 
 export default app;

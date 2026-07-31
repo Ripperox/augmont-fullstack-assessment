@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "pretest": "DATABASE_URL=postgresql://localhost:5432/augmont_test tsx src/db/migrate.ts",
+    "test": "jest --runInBand",
     "migrate": "tsx src/db/migrate.ts",
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts"

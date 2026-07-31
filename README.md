@@ -60,6 +60,21 @@ npm start                     # or: ng serve  -> http://localhost:4200
 The frontend expects the API at `http://localhost:4000/api` (set in
 `src/app/services/auth.service.ts`).
 
+## Running the backend tests
+
+An integration test suite (Jest + Supertest) covers auth, category and product CRUD,
+the list API (pagination/sort/search), bulk upload, and report generation. It runs
+against a **separate** `augmont_test` database, so it never touches development data.
+
+```bash
+cd backend
+createdb augmont_test          # one-time
+npm test
+```
+
+`npm test` migrates the test database automatically (via the `pretest` script) and then
+runs the suite (22 tests). Override the database with `TEST_DATABASE_URL` if needed.
+
 ## API endpoints
 
 | Method | Path | Auth | Description |
