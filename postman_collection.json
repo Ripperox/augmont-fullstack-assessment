@@ -114,6 +114,13 @@
           }
         },
         {
+          "name": "Get product by id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api", "products", "1"] }
+          }
+        },
+        {
           "name": "Create product",
           "request": {
             "method": "POST",

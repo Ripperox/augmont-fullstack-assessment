@@ -1,0 +1,84 @@
+<header class="topbar">
+  <h1>Products</h1>
+  <nav>
+    <a routerLink="/categories" class="btn btn-ghost">Categories</a>
+    <button class="btn btn-ghost" (click)="logout()">Log out</button>
+  </nav>
+</header>
+
+<main class="page">
+  <div class="toolbar">
+    <input
+      class="input search"
+      type="search"
+      placeholder="Search by product or category…"
+      [formControl]="search"
+    />
+
+    <select class="input" [value]="sort()" (change)="onSortChange($any($event.target).value)">
+      <option value="newest">Newest first</option>
+      <option value="price_asc">Price: low to high</option>
+      <option value="price_desc">Price: high to low</option>
+    </select>
+
+    <span class="spacer"></span>
+
+    <a routerLink="/products/new" class="btn btn-primary">+ New product</a>
+
+    <label class="btn btn-ghost file-btn">
+      Bulk upload CSV
+      <input type="file" accept=".csv" (change)="onBulkFile($event)" hidden />
+    </label>
+
+    <button class="btn btn-ghost" (click)="exportReport('csv')">Export CSV</button>
+    <button class="btn btn-ghost" (click)="exportReport('xlsx')">Export XLSX</button>
+  </div>
+
+  @if (message()) {
+    <p class="notice" (click)="message.set(null)">{{ message() }}</p>
+  }
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th class="num">Price</th>
+          <th>Category</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of products(); track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.name }}</td>
+            <td class="num">₹{{ +p.price | number: '1.2-2' }}</td>
+            <td>{{ p.category_name }}</td>
+            <td class="muted">{{ p.created_at | date: 'medium' }}</td>
+            <td class="actions">
+              <a [routerLink]="['/products', p.id, 'edit']" class="btn btn-sm btn-ghost">Edit</a>
+              <button class="btn btn-sm btn-danger" (click)="remove(p)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty">
+              @if (loading()) { Loading… } @else { No products found. }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <button class="btn btn-ghost" [disabled]="page() <= 1" (click)="prev()">‹ Prev</button>
+    <span class="page-info">
+      Page {{ page() }} of {{ totalPages() || 1 }} · {{ total() }} total
+    </span>
+    <button class="btn btn-ghost" [disabled]="page() >= totalPages()" (click)="next()">Next ›</button>
+  </div>
+</main>

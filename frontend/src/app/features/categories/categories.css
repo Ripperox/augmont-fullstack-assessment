@@ -1,0 +1,16 @@
+.add-row {
+  margin-bottom: 12px;
+}
+
+.add-row input {
+  margin-right: 6px;
+}
+
+.hint {
+  color: #777777;
+  font-size: 13px;
+}
+
+.actions {
+  white-space: nowrap;
+}

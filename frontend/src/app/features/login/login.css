@@ -1,0 +1,39 @@
+.auth-wrap {
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+}
+
+.auth-wrap form {
+  width: 300px;
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  padding: 16px 18px;
+}
+
+.auth-wrap h1 {
+  font-size: 18px;
+  margin-top: 0;
+}
+
+.subtitle {
+  color: #777777;
+  font-size: 13px;
+  margin: -4px 0 8px;
+}
+
+.auth-wrap input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-error {
+  color: #b00000;
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.toggle {
+  font-size: 13px;
+  margin-bottom: 0;
+}

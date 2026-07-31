@@ -1,0 +1,22 @@
+.card {
+  background: #ffffff;
+  border: 1px solid #cccccc;
+  padding: 14px 16px;
+  max-width: 420px;
+}
+
+.card input,
+.card select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.field-error {
+  color: #b00000;
+  font-weight: normal;
+  font-size: 12px;
+}
+
+.form-actions {
+  margin-top: 14px;
+}

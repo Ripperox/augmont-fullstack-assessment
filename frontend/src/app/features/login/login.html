@@ -1,0 +1,35 @@
+<div class="auth-wrap">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <h1>{{ mode() === 'login' ? 'Welcome back' : 'Create account' }}</h1>
+    <p class="subtitle">Augmont Product Admin</p>
+
+    <label>
+      Email
+      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="field-error">Enter a valid email</span>
+      }
+    </label>
+
+    <label>
+      Password
+      <input type="password" formControlName="password" placeholder="••••••" autocomplete="current-password" />
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="field-error">At least 6 characters</span>
+      }
+    </label>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Please wait…' : (mode() === 'login' ? 'Log in' : 'Sign up') }}
+    </button>
+
+    <p class="toggle">
+      {{ mode() === 'login' ? "No account yet?" : 'Already have an account?' }}
+      <a (click)="toggleMode()">{{ mode() === 'login' ? 'Sign up' : 'Log in' }}</a>
+    </p>
+  </form>
+</div>

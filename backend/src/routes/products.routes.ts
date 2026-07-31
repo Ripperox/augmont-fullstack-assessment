@@ -36,10 +36,16 @@ productsRouter.post('/bulk-upload', requireAuth, upload.single('file'), async (r
 
     try {
         for await (const row of parser) {
-            const name = row.name;
-            const price = Number(row.price);
+            const name = row.name?.trim();
+            const priceRaw = row.price;
+            const price = Number(priceRaw);
             const category_id = Number(row.category_id);
-            if (!name || isNaN(price) || price < 0 || !category_id) { skipped++; continue; }
+            // Skip rows missing required fields or with a blank/invalid price
+            // (Number('') is 0, so we must reject empty strings explicitly).
+            if (!name || priceRaw === undefined || priceRaw === '' || isNaN(price) || price < 0 || !category_id) {
+                skipped++;
+                continue;
+            }
 
             batch.push({ name, image: row.image || null, price, category_id });
 
@@ -148,6 +154,21 @@ productsRouter.get('/', async (req, res) => {
         .offset(offset);
 
     res.json({ data, page, limit, total, totalPages: Math.ceil(total / limit) });
+});
+
+// GET /api/products/:id — single product with its category name (public)
+productsRouter.get('/:id', async (req, res) => {
+    const product = await db('products')
+        .join('categories', 'products.category_id', 'categories.id')
+        .select(
+            'products.id', 'products.unique_id', 'products.name', 'products.image',
+            'products.price', 'products.category_id',
+            'categories.name as category_name', 'products.created_at'
+        )
+        .where('products.id', req.params.id)
+        .first();
+    if (!product) return res.status(404).json({ error: 'product not found' });
+    res.json(product);
 });
 
 // POST /api/products (auth)

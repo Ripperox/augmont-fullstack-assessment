@@ -1,0 +1,42 @@
+.toolbar {
+  margin-bottom: 12px;
+}
+
+.toolbar input,
+.toolbar select {
+  margin-right: 6px;
+}
+
+.search {
+  width: 240px;
+}
+
+.num {
+  text-align: right;
+}
+
+.actions {
+  white-space: nowrap;
+}
+
+.notice {
+  background: #fff8d0;
+  border: 1px solid #e0d060;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.pagination {
+  margin-top: 12px;
+}
+
+.pagination .btn {
+  margin: 0 3px;
+}
+
+.page-info {
+  color: #555555;
+  font-size: 13px;
+  margin: 0 6px;
+}
